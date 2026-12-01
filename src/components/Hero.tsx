@@ -57,9 +57,9 @@ export function Hero({ scrollProgress = 0 }: HeroProps) {
       return
     }
 
-    const t1 = window.setTimeout(() => setIntroPhase(2), 450)
-    const t2 = window.setTimeout(() => setIntroPhase(3), 1000)
-    const t3 = window.setTimeout(() => setIntroPhase(4), 1600)
+    const t1 = window.setTimeout(() => setIntroPhase(2), 150)
+    const t2 = window.setTimeout(() => setIntroPhase(3), 350)
+    const t3 = window.setTimeout(() => setIntroPhase(4), 650)
 
     return () => {
       window.clearTimeout(t1)
@@ -406,23 +406,33 @@ export function Hero({ scrollProgress = 0 }: HeroProps) {
         {/* LEFT SUPPORTING INFORMATION */}
         <div className="hero-left-col">
           <div className="hero-author-identity">
-            <span className="author-name">DEVADATHAN R</span>
-            <span className="author-role">VIDEO EDITOR / VISUAL STORYTELLER</span>
+            <span className="author-name">
+              DEVADATHAN R<span className="author-name-dot">.</span>
+            </span>
+            <span className="author-role">VISUAL STORYTELLER / VIDEO EDITOR</span>
+            <span className="author-location-mobile">KOLLAM, INDIA • AVAIL. FOR WORK</span>
           </div>
 
           <div className="hero-cta-actions">
             <a href="#work" className="action-btn-primary">
-              <span>VIEW WORK</span>
-              <span className="btn-arrow" aria-hidden="true">→</span>
+              <span className="btn-label-desktop">VIEW WORK</span>
+              <span className="btn-label-mobile">WATCH REEL</span>
+              <span className="btn-arrow btn-arrow-desktop" aria-hidden="true">→</span>
+              <svg
+                className="btn-play-mobile"
+                viewBox="0 0 10 12"
+                width="8"
+                height="10"
+                aria-hidden="true"
+              >
+                <polygon points="0,0 10,6 0,12" fill="currentColor" />
+              </svg>
             </a>
             <a href="#about" className="action-btn-ghost">
               <span>ABOUT ME</span>
             </a>
           </div>
         </div>
-
-        {/* RIGHT SUPPORTING INFORMATION — Minimal Section Indicator */}
-        
 
         {/* BOTTOM SUPPORTING DETAILS & SOCIALS */}
         <footer className="hero-bottom-bar">
@@ -432,8 +442,25 @@ export function Hero({ scrollProgress = 0 }: HeroProps) {
           </div>
 
           <a href="#work" className="hero-scroll-prompt" aria-label="Scroll to explore selected work">
-            <span className="scroll-caption">SCROLL TO EXPLORE</span>
-            <span className="scroll-chevron" aria-hidden="true">↓</span>
+            <span className="scroll-caption scroll-caption-desktop">SCROLL TO EXPLORE</span>
+            <span className="scroll-caption scroll-caption-mobile">SCROLL</span>
+            <span className="scroll-chevron scroll-chevron-desktop" aria-hidden="true">↓</span>
+            <svg
+              className="scroll-chevron-mobile"
+              viewBox="0 0 14 8"
+              width="12"
+              height="7"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M1.5 1.5L7 6.5L12.5 1.5"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </a>
 
           <div className="hero-social-links">
@@ -445,6 +472,7 @@ export function Hero({ scrollProgress = 0 }: HeroProps) {
             >
               Instagram <span className="pill-arrow">↗</span>
             </a>
+            <span className="social-sep" aria-hidden="true">•</span>
             <a
               href="https://youtube.com/@deepintales"
               target="_blank"
@@ -452,14 +480,6 @@ export function Hero({ scrollProgress = 0 }: HeroProps) {
               className="social-pill"
             >
               YouTube <span className="pill-arrow">↗</span>
-            </a>
-            <a
-              href="https://www.behance.net"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="social-pill"
-            >
-              Behance <span className="pill-arrow">↗</span>
             </a>
           </div>
         </footer>
