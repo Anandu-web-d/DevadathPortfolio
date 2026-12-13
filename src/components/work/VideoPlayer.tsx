@@ -107,19 +107,17 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({ project }) => {
   }
 
   const embedUrl = getEmbedUrl(project.externalProjectLink)
-  const isEmbedded = Boolean(embedUrl && (showEmbed || !project.mediaSource))
 
   return (
     <div className="editorial-video-player" ref={playerRef}>
       {/* Player Screen Area */}
       <div className="player-screen">
-        {isEmbedded ? (
+        {showEmbed && embedUrl ? (
           <div className="player-iframe-wrapper">
             <iframe
               src={embedUrl}
               title={`Instagram embed for ${project.title}`}
               className="player-iframe"
-              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
               allowTransparency={true}
               allowFullScreen={true}
             />
@@ -183,54 +181,51 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({ project }) => {
         )}
       </div>
 
-      {!isEmbedded && (
-        <div className="player-timeline-bar">
-          <input
-            type="range"
-            min="0"
-            max="100"
-            value={isNaN(progressPercent) ? 0 : progressPercent}
-            onChange={handleScrub}
-            className="timeline-slider"
-            aria-label="Video timeline progress"
-          />
-          <div
-            className="timeline-fill"
-            style={{ width: `${isNaN(progressPercent) ? 0 : progressPercent}%` }}
-          ></div>
-        </div>
-      )}
+      {/* Scrubber Timeline */}
+      <div className="player-timeline-bar">
+        <input
+          type="range"
+          min="0"
+          max="100"
+          value={isNaN(progressPercent) ? 0 : progressPercent}
+          onChange={handleScrub}
+          className="timeline-slider"
+          aria-label="Video timeline progress"
+        />
+        <div
+          className="timeline-fill"
+          style={{ width: `${isNaN(progressPercent) ? 0 : progressPercent}%` }}
+        ></div>
+      </div>
 
       {/* Control Buttons Bar */}
       <div className="player-controls-bar">
-        {!isEmbedded && (
-          <div className="controls-left">
-            <button
-              type="button"
-              className="ctrl-btn play-toggle"
-              onClick={togglePlay}
-              aria-label={isPlaying ? 'Pause' : 'Play'}
-            >
-              {isPlaying ? '⏸ PAUSE' : '▶ PLAY'}
-            </button>
+        <div className="controls-left">
+          <button
+            type="button"
+            className="ctrl-btn play-toggle"
+            onClick={togglePlay}
+            aria-label={isPlaying ? 'Pause' : 'Play'}
+          >
+            {isPlaying ? '⏸ PAUSE' : '▶ PLAY'}
+          </button>
 
-            <button
-              type="button"
-              className="ctrl-btn mute-toggle"
-              onClick={toggleMute}
-              aria-label={isMuted ? 'Unmute' : 'Mute'}
-            >
-              {isMuted ? '🔇 MUTED' : '🔊 AUDIO'}
-            </button>
+          <button
+            type="button"
+            className="ctrl-btn mute-toggle"
+            onClick={toggleMute}
+            aria-label={isMuted ? 'Unmute' : 'Mute'}
+          >
+            {isMuted ? '🔇 MUTED' : '🔊 AUDIO'}
+          </button>
 
-            <span className="player-time-display">
-              {formatTime(currentTime)} / {duration > 0 ? formatTime(duration) : (project.duration || '0:45')}
-            </span>
-          </div>
-        )}
+          <span className="player-time-display">
+            {formatTime(currentTime)} / {duration > 0 ? formatTime(duration) : (project.duration || '0:45')}
+          </span>
+        </div>
 
         <div className="controls-right">
-          {embedUrl && project.mediaSource && (
+          {embedUrl && (
             <button
               type="button"
               className="ctrl-btn embed-toggle"
