@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useRef } from 'react'
 import type { Project } from '../../data/projects'
 import VideoPlayer from './VideoPlayer'
 
@@ -17,6 +17,12 @@ export const ProjectViewer: React.FC<ProjectViewerProps> = ({
   onPrev,
   onNext,
 }) => {
+  const panelRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (panelRef.current) panelRef.current.scrollTop = 0
+  }, [project.id])
+
   // Prevent background scrolling when open & handle Escape key
   useEffect(() => {
     const originalOverflow = document.body.style.overflow
@@ -25,7 +31,17 @@ export const ProjectViewer: React.FC<ProjectViewerProps> = ({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose()
-      } else if (e.key === 'ArrowLeft') {
+        return
+      }
+
+      // Let the video timeline use the arrow keys for seeking.
+      if (
+        e.defaultPrevented ||
+        (e.target instanceof HTMLElement &&
+          (e.target.matches('input, textarea, select') || e.target.isContentEditable))
+      ) return
+
+      if (e.key === 'ArrowLeft') {
         onPrev()
       } else if (e.key === 'ArrowRight') {
         onNext()
@@ -48,6 +64,7 @@ export const ProjectViewer: React.FC<ProjectViewerProps> = ({
       onClick={onClose}
     >
       <div
+        ref={panelRef}
         className="project-viewer-panel"
         onClick={(e) => e.stopPropagation()} // Prevent closing when clicking panel
       >
@@ -93,7 +110,7 @@ export const ProjectViewer: React.FC<ProjectViewerProps> = ({
         {/* Media Presentation Section */}
         <div className="viewer-media-stage">
           {project.category === 'video' ? (
-            <VideoPlayer project={project} onClose={onClose} />
+            <VideoPlayer key={project.id} project={project} />
           ) : (
             <div className="viewer-image-stage">
               <img

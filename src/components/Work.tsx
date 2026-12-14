@@ -127,6 +127,7 @@ export function Work() {
           <div className="work-deck-view">
             <ProjectDeck
               projects={filteredProjects}
+              viewerOpen={selectedProject !== null}
               onSelectProject={(project) => setSelectedProject(project)}
             />
           </div>
@@ -141,6 +142,7 @@ export function Work() {
                   key={project.id}
                   project={project}
                   index={idx}
+                  previewEnabled={!selectedProject}
                   onSelect={(p) => setSelectedProject(p)}
                 />
               ))}

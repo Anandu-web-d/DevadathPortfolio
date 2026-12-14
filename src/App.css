@@ -1771,6 +1771,7 @@ section[id] {
 
 /* Media Stage */
 .viewer-media-stage {
+  flex-shrink: 0;
   width: 100%;
   background: #0A0D14;
   display: flex;
@@ -2119,6 +2120,25 @@ section[id] {
   background: rgba(255, 138, 0, 0.12);
   border-color: rgba(255, 138, 0, 0.4);
   color: #FFA02E;
+}
+
+.player-error-status {
+  position: absolute;
+  inset: auto 12px 14px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.8);
+  padding: 6px 10px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.editorial-video-player:fullscreen .player-screen {
+  flex: 1;
+  min-height: 0;
+}
+
+.editorial-video-player:fullscreen .player-actual-video {
+  max-height: none;
 }
 
 .player-time-display {
@@ -3546,11 +3566,29 @@ select.form-select::-ms-expand,
 
   .project-viewer-panel {
     max-height: 94vh;
+    max-height: calc(100dvh - 24px);
     border-radius: 18px;
   }
 
   .viewer-top-bar {
-    padding: 14px 18px;
+    padding: 12px 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .viewer-media-stage {
+    min-height: 0;
+  }
+
+  .player-controls-bar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .player-controls-bar .controls-left,
+  .player-controls-bar .controls-right {
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
   .viewer-details-grid {
@@ -3558,7 +3596,7 @@ select.form-select::-ms-expand,
   }
 
   .player-screen {
-    height: 320px;
+    height: min(320px, 58dvh);
   }
 
   .workflow-steps {

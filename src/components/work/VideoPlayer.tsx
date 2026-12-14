@@ -3,7 +3,6 @@ import type { Project } from '../../data/projects'
 
 interface VideoPlayerProps {
   project: Project
-  onClose: () => void
 }
 
 export const VideoPlayer: React.FC<VideoPlayerProps> = ({ project }) => {
@@ -12,53 +11,57 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({ project }) => {
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
   const [showEmbed, setShowEmbed] = useState(false)
+  const [hasMediaError, setHasMediaError] = useState(false)
   const playerRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
 
-  // Autoplay video on open
+  // Restart in-page playback when returning from the optional embed.
   useEffect(() => {
     const video = videoRef.current
-    if (!video) return
+    if (!video || showEmbed) return
+    let active = true
 
-    setIsPlaying(true)
-    const playPromise = video.play()
-    if (playPromise !== undefined) {
-      playPromise.catch(() => {
-        // Autoplay with sound often blocked by browser policy; fallback to muted
-        video.muted = true
-        setIsMuted(true)
-        video.play().catch(() => {
-          setIsPlaying(false)
-        })
-      })
+    void video.play().catch(async (error: DOMException) => {
+      if (!active || error.name !== 'NotAllowedError') return
+      video.muted = true
+      setIsMuted(true)
+      try {
+        await video.play()
+      } catch {
+        // The Play button remains available when autoplay is blocked.
+      }
+    })
+
+    return () => {
+      active = false
+      video.pause()
     }
-  }, [project.id, project.mediaSource])
+  }, [showEmbed])
 
   const togglePlay = () => {
     const video = videoRef.current
     if (!video) return
-
     if (video.paused) {
-      video.play().then(() => setIsPlaying(true)).catch(() => {})
+      if (video.error) {
+        setHasMediaError(false)
+        video.load()
+      }
+      void video.play().catch(() => {})
     } else {
       video.pause()
-      setIsPlaying(false)
     }
   }
 
   const toggleMute = () => {
     const video = videoRef.current
-    if (!video) return
-    const nextMuted = !isMuted
-    video.muted = nextMuted
-    setIsMuted(nextMuted)
+    if (video) video.muted = !video.muted
   }
 
   const handleTimeUpdate = () => {
     const video = videoRef.current
     if (video) {
       setCurrentTime(video.currentTime)
-      if (video.duration) {
+      if (Number.isFinite(video.duration)) {
         setDuration(video.duration)
       }
     }
@@ -66,7 +69,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({ project }) => {
 
   const handleLoadedMetadata = () => {
     const video = videoRef.current
-    if (video && video.duration) {
+    if (video && Number.isFinite(video.duration)) {
       setDuration(video.duration)
     }
   }
@@ -81,11 +84,18 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({ project }) => {
   }
 
   const handleFullscreen = () => {
-    if (!playerRef.current) return
-    if (!document.fullscreenElement) {
-      playerRef.current.requestFullscreen().catch(() => {})
+    const player = playerRef.current
+    if (!player) return
+    if (document.fullscreenElement && document.exitFullscreen) {
+      void document.exitFullscreen().catch(() => {})
+    } else if (player.requestFullscreen) {
+      void player.requestFullscreen().catch(() => {})
     } else {
-      document.exitFullscreen().catch(() => {})
+      const video = videoRef.current as (HTMLVideoElement & {
+        webkitEnterFullscreen?: () => void
+        webkitSupportsFullscreen?: boolean
+      }) | null
+      if (video?.webkitSupportsFullscreen) video.webkitEnterFullscreen?.()
     }
   }
 
@@ -135,7 +145,12 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({ project }) => {
                 muted={isMuted}
                 onTimeUpdate={handleTimeUpdate}
                 onLoadedMetadata={handleLoadedMetadata}
-                onPlay={() => setIsPlaying(true)}
+                onPlaying={() => setIsPlaying(true)}
+                onVolumeChange={(e) => setIsMuted(e.currentTarget.muted)}
+                onError={() => {
+                  setHasMediaError(true)
+                  setIsPlaying(false)
+                }}
                 onPause={() => setIsPlaying(false)}
               />
             ) : (
@@ -144,6 +159,12 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({ project }) => {
                 alt={project.title}
                 className={`player-poster ${isPlaying ? 'is-playing' : ''}`}
               />
+            )}
+
+            {hasMediaError && (
+              <p className="player-error-status" role="status">
+                Couldn’t load this video. Press Play to retry.
+              </p>
             )}
 
             {/* Big Play Overlay Button (visible when paused) */}
@@ -191,6 +212,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({ project }) => {
           onChange={handleScrub}
           className="timeline-slider"
           aria-label="Video timeline progress"
+          disabled={showEmbed || !duration || hasMediaError}
         />
         <div
           className="timeline-fill"
@@ -204,6 +226,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({ project }) => {
           <button
             type="button"
             className="ctrl-btn play-toggle"
+            disabled={showEmbed || !project.mediaSource}
             onClick={togglePlay}
             aria-label={isPlaying ? 'Pause' : 'Play'}
           >
@@ -213,6 +236,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({ project }) => {
           <button
             type="button"
             className="ctrl-btn mute-toggle"
+            disabled={showEmbed || !project.mediaSource || hasMediaError}
             onClick={toggleMute}
             aria-label={isMuted ? 'Unmute' : 'Mute'}
           >
@@ -229,7 +253,13 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({ project }) => {
             <button
               type="button"
               className="ctrl-btn embed-toggle"
-              onClick={() => setShowEmbed(!showEmbed)}
+              onClick={() => {
+                setShowEmbed(!showEmbed)
+                setIsPlaying(false)
+                setCurrentTime(0)
+                setDuration(0)
+                setHasMediaError(false)
+              }}
             >
               {showEmbed ? 'HD VIDEO PLAYER' : 'INSTAGRAM EMBED'}
             </button>

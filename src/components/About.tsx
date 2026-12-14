@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 
+const PROJECT_COUNT = 250
+
 function About() {
   const [hasAnimated, setHasAnimated] = useState(false)
   const [counts, setCounts] = useState({ years: 0, projects: 0, commitment: 0 })
@@ -36,14 +38,14 @@ function About() {
 
       setCounts({
         years: Math.floor(ease * 6),
-        projects: Math.floor(ease * 150),
+        projects: Math.floor(ease * PROJECT_COUNT),
         commitment: Math.floor(ease * 100),
       })
 
       if (progress < 1) {
         requestAnimationFrame(step)
       } else {
-        setCounts({ years: 6, projects: 150, commitment: 100 })
+        setCounts({ years: 6, projects: PROJECT_COUNT, commitment: 100 })
       }
     }
 
@@ -151,7 +153,7 @@ function About() {
             <span className="stat-label">YEARS EDITING EXPERIENCE</span>
           </div>
           <div className="stat-box">
-            <span className="stat-number">{hasAnimated ? `${counts.projects}+` : '150+'}</span>
+            <span className="stat-number">{hasAnimated ? `${counts.projects}+` : `${PROJECT_COUNT}+`}</span>
             <span className="stat-label">PROJECTS & EDITS CRAFTED</span>
           </div>
           <div className="stat-box">

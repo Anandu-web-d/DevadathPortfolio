@@ -4,10 +4,11 @@ import ProjectCard from './ProjectCard'
 
 interface ProjectDeckProps {
   projects: Project[]
+  viewerOpen: boolean
   onSelectProject: (project: Project) => void
 }
 
-export const ProjectDeck: React.FC<ProjectDeckProps> = ({ projects, onSelectProject }) => {
+export const ProjectDeck: React.FC<ProjectDeckProps> = ({ projects, viewerOpen, onSelectProject }) => {
   const [currentIndex, setCurrentIndex] = useState(0)
   const touchStartX = useRef<number | null>(null)
   const touchEndX = useRef<number | null>(null)
@@ -26,8 +27,9 @@ export const ProjectDeck: React.FC<ProjectDeckProps> = ({ projects, onSelectProj
     setCurrentIndex((prev) => (prev - 1 + total) % total)
   }, [total])
 
-  // Keyboard navigation for deck
+  // Do not move the background deck while the viewer has focus.
   useEffect(() => {
+    if (viewerOpen) return
     const handleKeyDown = (e: KeyboardEvent) => {
       // Don't capture if user is typing in an input
       if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) return
@@ -40,7 +42,7 @@ export const ProjectDeck: React.FC<ProjectDeckProps> = ({ projects, onSelectProj
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [handleNext, handlePrev])
+  }, [handleNext, handlePrev, viewerOpen])
 
   // Touch handlers for swipe on mobile
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -157,6 +159,7 @@ export const ProjectDeck: React.FC<ProjectDeckProps> = ({ projects, onSelectProj
             project={activeProject}
             index={safeIndex}
             isActive={true}
+            previewEnabled={!viewerOpen}
             onSelect={onSelectProject}
           />
         </div>

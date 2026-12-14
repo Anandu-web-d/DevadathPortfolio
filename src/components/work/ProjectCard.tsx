@@ -1,4 +1,4 @@
-import React, { useRef, useState, useCallback } from 'react'
+import React, { useRef, useState, useCallback, useEffect } from 'react'
 import type { Project } from '../../data/projects'
 
 interface ProjectCardProps {
@@ -7,6 +7,7 @@ interface ProjectCardProps {
   isActive?: boolean
   isStacked?: boolean
   stackOffset?: number
+  previewEnabled?: boolean
   onSelect: (project: Project) => void
 }
 
@@ -15,11 +16,37 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   isActive = false,
   isStacked = false,
   stackOffset = 0,
+  previewEnabled = true,
   onSelect,
 }) => {
   const cardRef = useRef<HTMLDivElement>(null)
+  const visualRef = useRef<HTMLDivElement>(null)
+  const [isPreviewVisible, setIsPreviewVisible] = useState(false)
+  const [reducedMotion, setReducedMotion] = useState(
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
   const [tiltStyle, setTiltStyle] = useState<React.CSSProperties>({})
   const [isHovered, setIsHovered] = useState(false)
+
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const update = (event: MediaQueryListEvent) => setReducedMotion(event.matches)
+    preference.addEventListener('change', update)
+    return () => preference.removeEventListener('change', update)
+  }, [])
+
+  useEffect(() => {
+    const visual = visualRef.current
+    if (!visual || project.category !== 'video' || !project.mediaSource || isStacked) return
+    const observer = new IntersectionObserver(([entry]) => {
+      setIsPreviewVisible(entry.intersectionRatio >= 0.55)
+    }, { threshold: 0.55 })
+    observer.observe(visual)
+    return () => observer.disconnect()
+  }, [project.category, project.mediaSource, isStacked])
+
+  const showVideoPreview = project.category === 'video' && project.mediaSource &&
+    previewEnabled && !isStacked && !reducedMotion && (isHovered || isPreviewVisible)
 
   const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     if (!cardRef.current) return
@@ -46,7 +73,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   }, [])
 
   const handleMouseEnter = useCallback(() => {
-    setIsHovered(true)
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) setIsHovered(true)
   }, [])
 
   const handleMouseLeave = useCallback(() => {
@@ -102,11 +129,13 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
       </div>
 
       {/* Visual Canvas / Thumbnail Area */}
-      <div className="card-visual-wrapper">
-        {project.category === 'video' && project.mediaSource && isHovered ? (
+      <div className="card-visual-wrapper" ref={visualRef}>
+        {showVideoPreview ? (
           <video
             src={project.mediaSource}
+            poster={project.thumbnail}
             className="card-thumbnail-image card-video-preview"
+            aria-hidden="true"
             autoPlay
             loop
             muted
